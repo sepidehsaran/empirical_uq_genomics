@@ -262,6 +262,53 @@ def build_app27(out, aspect=0.72, n_iter=None, delta_panel=False, extended=False
     return paths
 
 
+PR_CLASSES = ["MBNL1", "PUM2", "QKI", "NOP58", "NOP56"]
+
+
+def build_pr_curves(out, n_iter=100, classes=PR_CLASSES, aspect=0.46):
+    """Figure S3: precision-recall curves of five classes of the 27-class BNN,
+    a) on all test sequences and b) after keeping only the sequences whose SD at the
+    predicted class is below UQ_THRESHOLD (the filter of Fig. 12). Same inputs and
+    the same mask as build_app27; the legend gives the average precision."""
+    from sklearn.metrics import average_precision_score, precision_recall_curve
+    p = os.path.join(PREDS, "iter_preds_bnn_v_10_s_9.pickle")
+    if not os.path.exists(p):
+        print("  pr_curves: prediction file not found")
+        return
+    raw = _load_iters(p)
+    if n_iter:
+        raw = raw[:n_iter]
+    pr = _softmax(raw)
+    mean, sd = pr.mean(0), pr.std(0)
+    b = DA.bundle_part("app27")
+    y = np.asarray(b["y_test"])
+    names = b.get("class_names") or (RBP27_NAMES if y.shape[1] == len(RBP27_NAMES)
+                                     else [f"c{i}" for i in range(y.shape[1])])
+    pred = mean.argmax(1)
+    keep = sd[np.arange(len(sd)), pred] <= UQ_THRESHOLD
+    fig, axes = S.new_fig(1.0, aspect=aspect, ncols=2, sharey=True)
+    import matplotlib.pyplot as plt
+    colors = plt.get_cmap("Dark2")(np.linspace(0, 1, 8))[:len(classes)]   # five distinct hues
+    for ax, mask, letter, title in ((axes[0], np.ones(len(y), bool), "a", "all predictions"),
+                                    (axes[1], keep, "b", f"filtered, SD < {UQ_THRESHOLD}")):
+        for name, col in zip(classes, colors):
+            c = names.index(name)
+            yt, sc = y[mask, c], mean[mask, c]
+            prec, rec, _ = precision_recall_curve(yt, sc)
+            ap = average_precision_score(yt, sc)
+            ax.plot(rec, prec, color=col, lw=1.4, label=f"{name} (AP = {ap:.2f})")
+        ax.set_xlim(0, 1); ax.set_ylim(0, 1.02)
+        ax.set_xlabel("recall")
+        ax.legend(frameon=False, fontsize=S.FS_LEG, loc="lower left")
+        S.panel_title(ax, letter, f"{title} ({int(mask.sum()):,} sequences)")
+        ax.spines[["top", "right"]].set_visible(False)
+    axes[0].set_ylabel("precision")
+    path = os.path.join(out, "APP27_pr_curves.pdf")
+    S.save(fig, path)
+    print(f"  pr_curves: kept {int(keep.sum())} of {len(keep)} -> {path}")
+    return path
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default="runs/updated")
@@ -279,6 +326,7 @@ def main():
         build_rbp(out, args.seed, args.aspect)
     if not args.only or "app27" in args.only:
         build_app27(out, n_iter=args.app27_iters)
+        build_pr_curves(out, n_iter=args.app27_iters)
     return 0
 
 

@@ -15,9 +15,9 @@ hundred MB). Output files are written to `out/`.
 
 | Figure | Content | Notebook / script | Needs | Output file |
 |---|---|---|---|---|
-| 1 | TF and RBP class distributions | `01_datasets` | bundle | `dataset_classdist_tf_*.png`, `dataset_classdist_rbp_*.png` |
+| 1 | TF and RBP class distributions | `01_datasets` | bundle | `class_distribution_tf.pdf`, `class_distribution_rbp.pdf` |
 | 2 | single-cell UMAP | `01_datasets` | bundle (cached UMAP coordinates) | `UMAP_liam_embedding_v2.pdf` |
-| 3 | single-cell class distribution | `01_datasets` | bundle | `dataset_classdist_gex_*.png` |
+| 3 | single-cell class distribution | `01_datasets` | bundle | `class_distribution_gex.pdf` |
 | 4 | framework overview | drawn by hand | – | – |
 | 5 | predictive performance | `02_performance` | bundle | `COMBINED_performance_ext_all_usecases.pdf` |
 | 6 | top-100 overlap | `03_agreement` | bundle | `COMBINED_top100_all_usecases.pdf` |
@@ -34,7 +34,7 @@ hundred MB). Output files are written to `out/`.
 |---|---|---|---|---|
 | S1 | RBP and TF sequence logos | `scripts/simulated_tf/motif_logos_figure.py` | PWM files | `MOTIFS_rbp_tf.pdf` |
 | S2 | SimDNA off-label motifs | `scripts/simulated_tf/simdna_xai_figure.py` † | simulated data + model | `XAI_with_UQ.pdf` |
-| S3 | PR curves before/after filtering | `src/uq_genomics/experiments` (`run_mode = generate_evaluation`) | model | `*_pr_curve.png` |
+| S3 | PR curves before/after filtering | `06_utility_filtering` | bundle + **raw** | `APP27_pr_curves.pdf` |
 | S4, S5 | attribution examples PUM2 / MBNL1, QKI | `scripts/rbp27_application/xai_examples.py` † | raw + model | `XAI_example_*.pdf` |
 | S6 | confusion within protein complexes | `scripts/rbp27_application/complex_confusion.py` | raw | `COMPLEX_confusion.pdf` |
 | S7 | AP against coverage | `06_utility_filtering` | bundle + raw | `APP27_ap_coverage.pdf` |

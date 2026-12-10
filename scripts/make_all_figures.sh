@@ -54,6 +54,7 @@ step("Fig 11: coronavirus OOD", lambda: SDS.build_virus(out, seed='all'))
 
 from uq_genomics.figures import plots_rbp27 as CFG, plots_selective as PSEL
 step("Fig 12: uncertainty filtering (27-class RBP)", lambda: CFG.build_app27(out, n_iter=100, extended=True))
+step("Fig S3: PR curves before/after filtering", lambda: CFG.build_pr_curves(out, n_iter=100))
 step("Fig S7: AP against coverage", lambda: PSEL.build(out))
 
 from uq_genomics.figures import calibration as CAL

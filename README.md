@@ -14,7 +14,7 @@ method is tested against one source of uncertainty at a time (label noise, missi
 sequence motifs, class imbalance, out-of-distribution data), and the uncertainty scores
 are then used to filter predictions on a 27-class RBP task.
 
-## Repository structure:
+## What is in this repository
 
 ```
 src/uq_genomics/
@@ -38,7 +38,7 @@ config/                 config.example.ini for retraining
 docs/REPRODUCING.md     figure-by-figure map, data layout, environment variables
 ```
 
-This repository can be used for the following purposes:
+Three things can be done with it, in increasing order of effort:
 
 | | needs | time |
 |---|---|---|
@@ -46,6 +46,7 @@ This repository can be used for the following purposes:
 | **Rerun the analyses** on your own model outputs | + your prediction files | minutes |
 | **Retrain the models** from scratch | + TensorFlow 2.16 and a GPU | days |
 
+Most readers want the first. It needs no GPU and no TensorFlow.
 
 ## Data
 
@@ -104,7 +105,7 @@ docker run --rm -v "$PWD/figure_data_bundle:/data:ro" -v "$PWD/cluster_preds:/pr
    | `03_agreement` | 6, 7, 8 | bundle |
    | `04_sensitivity` | 9, 10, S8–S11 | bundle; `cluster_preds/` for Fig. 10a |
    | `05_ood_virus` | 11 | bundle |
-   | `06_utility_filtering` | 12, S7 | bundle + `cluster_preds/` |
+   | `06_utility_filtering` | 12, S3, S7 | bundle + `cluster_preds/` |
    | `07_calibration` | S13, Table S10 | bundle |
 
    Or run them all at once without Jupyter: `./scripts/make_all_figures.sh`.
@@ -140,7 +141,7 @@ this repository.
 ## Citation
 
 ```bibtex
-@article{saran2026uq,
+@article{saran2026uncertainty,
   title   = {Uncertainty-Aware Deep Learning for Genomics Applications: Insights from an Empirical Study},
   author  = {Saran, Sepideh and Ghanbari, Mahsa and Ohler, Uwe},
   journal = {Transactions on Machine Learning Research},

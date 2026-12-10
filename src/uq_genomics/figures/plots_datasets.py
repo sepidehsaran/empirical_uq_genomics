@@ -122,6 +122,67 @@ def _read_adata_umap():
     return xy, _np.asarray(labels), ""
 
 
+# Figures 1 and 3 of the paper: class sizes of the whole imbalanced dataset (train +
+# validation + test) for each use case, one bar per class with count and share.
+PAPER_CLASSDIST = [
+    # task, bundle key, panel letter, title, x label, y label, file id
+    ("tf",  (("balanced", False), ("noise", "none")),       "a", "Simulated TF dataset",
+     "Transcription factor", "Number of sequences", "class_distribution_tf"),
+    ("rbp", (("balanced", False), ("multi_label", False)),  "b", "Real RBP dataset",
+     "RNA-binding protein", "Number of sequences", "class_distribution_rbp"),
+    ("gex", (("balanced", False),),                         None, "Single-cell dataset",
+     "Cell type", "Number of cells", "class_distribution_gex"),
+]
+
+
+def paper_class_distributions(out, seed=7):
+    """Figures 1a, 1b and 3: whole-dataset class sizes of the imbalanced settings.
+
+    Each panel is drawn at 0.48 of the text width (Fig. 1 places a and b side by side;
+    Fig. 3 uses the single-cell panel alone at the same size)."""
+    import matplotlib.pyplot as plt
+    res = []
+    cd = DA.bundle_part("classdist")
+    for task, kw, letter, title, xlab, ylab, fid in PAPER_CLASSDIST:
+        key = (task, kw, seed)
+        if not cd or key not in cd:
+            res.append(dict(id=fid, status="skip", reason=f"classdist bundle part has no {key}"))
+            continue
+        d = cd[key]
+        counts = np.zeros(len(CP.VERSIONS[task]["class_names"]))
+        for part in ("y_train", "y_valid", "y_test"):
+            arr = np.asarray(d[part])
+            counts += arr if arr.ndim == 1 else arr.sum(axis=0)
+        counts = counts.astype(int)
+        names = CP.VERSIONS[task]["class_names"]
+        n = int(counts.sum())
+        fig, ax = S.new_fig(0.48, aspect=0.80)
+        x = np.arange(len(counts))
+        colors = plt.get_cmap("viridis")(np.linspace(0.05, 0.9, len(counts)))
+        bars = ax.bar(x, counts, color=colors, width=0.7, linewidth=0)
+        for b_, c in zip(bars, counts):
+            ax.annotate(f"{c:,}\n({100 * c / n:.1f}%)", (b_.get_x() + b_.get_width() / 2, c),
+                        xytext=(0, 2), textcoords="offset points", ha="center", va="bottom",
+                        fontsize=S.FS_LEG - 1.5)
+        ax.set_xticks(x)
+        ax.set_xticklabels(names, rotation=20 if max(map(len, names)) > 8 else 0,
+                           ha="right" if max(map(len, names)) > 8 else "center",
+                           fontsize=S.FS_TICK - (1.0 if max(map(len, names)) > 8 else 0),
+                           style="italic" if task != "gex" else "normal")
+        ax.set_xlabel(xlab)
+        ax.set_ylabel(ylab)
+        ax.margins(y=0.22)
+        ax.spines[["top", "right"]].set_visible(False)
+        if letter:
+            S.panel_title(ax, letter, f"{title} (n = {n:,})")
+        else:
+            ax.set_title(f"{title} (n = {n:,})", loc="left", fontweight="normal")
+        p = os.path.join(out, f"{fid}.pdf")
+        S.save(fig, p)
+        res.append(dict(id=fid, status="ok", path=p, note=f"n = {n}, counts {counts.tolist()}"))
+    return res
+
+
 def gex_umap(out):
     """
     UMAP of the Liam embedding: full dataset (4 selected cell types highlighted) and
@@ -281,6 +342,7 @@ def passthrough(out):
 def run(out):
     r = []
     r += class_distributions(out)
+    r += paper_class_distributions(out)
     r += gex_umap(out)
     r += mnist_class_distribution(out)
     r += app27_class_distribution(out)
@@ -291,6 +353,7 @@ def run(out):
 def tasks(out):
     return [
         ("class distributions",      lambda: class_distributions(out)),
+        ("Figs 1, 3 class sizes",     lambda: paper_class_distributions(out)),
         ("GEX UMAP",                 lambda: gex_umap(out)),
         ("MNIST class distribution", lambda: mnist_class_distribution(out)),
         ("27-RBP class sizes",       lambda: app27_class_distribution(out)),
