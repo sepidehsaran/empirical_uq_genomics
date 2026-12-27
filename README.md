@@ -4,7 +4,7 @@ Code, notebooks and released model outputs for
 
 > **Uncertainty-Aware Deep Learning for Genomics Applications: Insights from an Empirical Study**
 > Sepideh Saran, Mahsa Ghanbari, Uwe Ohler
-> *Transactions on Machine Learning Research*, 2026 — [OpenReview](https://openreview.net/forum?id=YL7aleiVvY)
+> *Transactions on Machine Learning Research*, 2026 — [OpenReview](https://openreview.net/forum?id=YL7aleiVvY) · [arXiv:2608.11054](https://arxiv.org/abs/2608.11054)
 
 The paper compares three uncertainty quantification (UQ) methods for deep learning —
 Bayesian neural networks (BNN), Monte Carlo dropout (MCD) and deep ensembles (ENS) — on
@@ -141,10 +141,11 @@ this repository.
 ## Citation
 
 ```bibtex
-@article{saran2026uncertainty,
+@article{saran2026uncertaintyaware,
   title   = {Uncertainty-Aware Deep Learning for Genomics Applications: Insights from an Empirical Study},
-  author  = {Saran, Sepideh and Ghanbari, Mahsa and Ohler, Uwe},
+  author  = {Sepideh Saran and Mahsa Ghanbari and Uwe Ohler},
   journal = {Transactions on Machine Learning Research},
+  issn    = {2835-8856},
   year    = {2026},
   url     = {https://openreview.net/forum?id=YL7aleiVvY}
 }

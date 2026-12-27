@@ -27,6 +27,9 @@ identifiers:
   - type: doi
     value: 10.5281/zenodo.24450552
     description: Released data, predictions and trained models (Zenodo)
+  - type: url
+    value: "https://arxiv.org/abs/2608.11054"
+    description: arXiv version of the paper
 preferred-citation:
   type: article
   title: >-
@@ -40,5 +43,6 @@ preferred-citation:
     - family-names: Ohler
       given-names: Uwe
   journal: Transactions on Machine Learning Research
+  issn: 2835-8856
   year: 2026
   url: "https://openreview.net/forum?id=YL7aleiVvY"
